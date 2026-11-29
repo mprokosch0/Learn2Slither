@@ -39,10 +39,12 @@ all : $(NAME)
 
 $(OBJS_DIR)/%.o:%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	@echo "Compiling $<..."
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(NAME) : $(OBJS) $(MLX)
-	$(CXX) $(CXXFLAGS) -o $(NAME) $(OBJS) $(MLXFLAGS)
+	@$(CXX) $(CXXFLAGS) -o $(NAME) $(OBJS) $(MLXFLAGS)
+	@echo "Compiled !"
 
 $(MLX):
 	@make -sC $(MLX_PATH)
