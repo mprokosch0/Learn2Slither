@@ -109,7 +109,7 @@ bool	Interpreter::isTerminal(void) const
 
 int64_t		Interpreter::getState(void) const
 {
-	int res(0);
+	int64_t res(0);
 	int i = 0;
 	for (size_t j = 0; j < this->_danger.size(); j++)
 	{
@@ -128,7 +128,7 @@ int64_t		Interpreter::getState(void) const
 	}
 	for (size_t j = 0; j < this->_redApple.size(); j++)
 	{
-		res |= this->_redApple[j] << i;
+		res |= static_cast<int64_t>(this->_redApple[j]) << i;
 		i += 3;
 	}
 	return res;
