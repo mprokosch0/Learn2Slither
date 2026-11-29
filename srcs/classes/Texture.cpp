@@ -36,6 +36,16 @@ const std::pair<int, int>	&Texture::getBlockSize(void) const
 	return this->_blockSize;
 }
 
+size_t	Texture::width(void) const
+{
+	return this->_width;
+}
+
+size_t	Texture::height(void) const
+{
+	return this->_height;
+}
+
 void	Texture::applyBloc(Image &img, std::pair<int, int> bloc, int x, int y, float zoom) const
 {
 	if (!this->_mlx || !this->_img)

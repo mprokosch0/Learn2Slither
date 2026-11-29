@@ -18,21 +18,24 @@ static void	fillBoardText(Board const &b, std::vector<std::vector<std::pair<int,
 
 TitleScreen::TitleScreen(size_t width, size_t height, Engine &engine): IScreen(width, height),
 	_theme(engine.getTheme()), _b(15, 15), _bTextures(), _a(),
-	_snakeText(engine.getTextures().at("Snake.xpm")),
+	_snakeText(engine.getTextures().at("./assets/Snake.xpm")),
+	_desertTitleText(engine.getTextures().at("./assets/desertTitle.xpm")),
+	_plainTitleText(engine.getTextures().at("./assets/plainTitle.xpm")),
+	_waterTitleText(engine.getTextures().at("./assets/waterTitle.xpm")),
 	_tPoint(std::chrono::steady_clock::now())
 {
-	this->_a.importModel("./models/t3.mdl");
+	this->_a.importModel("./models/1M.mdl");
 	const Theme &t = THEMES[this->_theme % 3];
-	this->_buttons.emplace_back((box){(static_cast<int>(width) / 2) - 100,
-			(static_cast<int>(height) / 2) + 75, 200, 50}, t.inner, t.hover,
+	this->_buttons.emplace_back((box){(static_cast<int>(width) / 2) - 150,
+			(static_cast<int>(height) / 2) + 150, 300, 50}, t.inner, t.hover,
 			t.borderBtn, t.borderHover, t.hover, t.borderHover,
 			Text("Play", 1.f, t.textMain, t.textMain), true,
 			[width, height, &engine]()
 			{
 				engine.prepareNextScreen(std::make_unique<SelectScreen>(width, height, engine));
 			});
-	this->_buttons.emplace_back((box){(static_cast<int>(width) / 2) - 100,
-			(static_cast<int>(height) / 2) + 150, 200, 50}, t.inner, t.hover,
+	this->_buttons.emplace_back((box){(static_cast<int>(width) / 2) - 150,
+			(static_cast<int>(height) / 2) + 225, 300, 50}, t.inner, t.hover,
 			t.borderBtn, t.borderHover, t.hover, t.borderHover,
 			Text("Quit", 1.f, t.textMain, t.textMain), true,
 			[&engine]()
@@ -219,4 +222,27 @@ void	TitleScreen::render(Image &img)
 	renderSnake(img);
 	for (Button &but : this->_buttons)
 		but.render(img);
+	switch (this->_theme % 3)
+	{
+		case 0:
+			this->_desertTitleText.applyAll(img,
+				(this->_width - this->_desertTitleText.width() * 3) / 2,
+				(this->_height - this->_desertTitleText.height() * 3) / 2,
+				3.f);
+			break;
+		
+		case 1:
+			this->_plainTitleText.applyAll(img,
+				(this->_width - this->_plainTitleText.width() * 3) / 2,
+				(this->_height - this->_plainTitleText.height() * 3) / 2,
+				3.f);
+			break;
+		
+		case 2:
+			this->_waterTitleText.applyAll(img,
+				(this->_width - this->_waterTitleText.width() * 3) / 2,
+				(this->_height - this->_waterTitleText.height() * 3) / 2,
+				3.f);
+			break;
+	}
 }

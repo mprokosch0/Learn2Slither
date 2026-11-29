@@ -28,7 +28,7 @@ static void	fillBoardWallText(Board const &b, std::vector<std::vector<std::pair<
 	const int tab[3] = {13, 14, 15};
 	bWT.emplace_back(height, std::pair<int, int>(0, 0));
 	bWT.emplace_back(height, std::pair<int, int>(0, 0));
-	for (size_t i = height; i > 0; i--)
+	for (size_t i = 0; i < height; i++)
 	{
 		std::pair<int, int> &val = bWT[0][i];
 		std::pair<int, int> &val2 = bWT[1][i];
@@ -39,7 +39,7 @@ static void	fillBoardWallText(Board const &b, std::vector<std::vector<std::pair<
 	}
 	bWT.emplace_back(width - 2, std::pair<int, int>(0, 0));
 	bWT.emplace_back(width - 2, std::pair<int, int>(0, 0));
-	for (size_t i = width - 2; i > 0; i--)
+	for (size_t i = 0; i < width - 2; i++)
 	{
 		std::pair<int, int> &val = bWT[2][i];
 		std::pair<int, int> &val2 = bWT[3][i];
@@ -55,7 +55,7 @@ GameScreen::GameScreen(size_t width, size_t height, Engine &engine,
 	IScreen(width, height), _board(board), _agent(agent), _displayAgent(agent), _quitThread(false),
 	_threadDone(false), _nbGames(nbGames), _gameCount(0), _boardZoom(0.f), _exportName(exportName),
 	_bTextures(), _bWallTextures(),
-	_snakeText(engine.getTextures().at("Snake.xpm")), _theme(engine.getTheme()),
+	_snakeText(engine.getTextures().at("./assets/Snake.xpm")), _theme(engine.getTheme()),
 	_stepTime(1.0), _step(), _boardRect(), _stats(), _options(), _logs(), _saveQuit()
 {
 	int cellSize = std::min(MAX_PIXEL_WIDTH / this->_board.getWidth(), MAX_PIXEL_HEIGHT / this->_board.getHeight());
@@ -282,7 +282,7 @@ void	GameScreen::initOptions(const Theme &t)
 	o.tickSlider = Slider<int>((box){leftX + 10, o.names[0].second[1] + 25, w - 20, 3},
 		t.borderBox, t.disabled, t.accent, t.textBright, t.borderBtn, t.borderHover, t.muted, t.muted, 1, 100);
 	
-	o.pauseBtn = Button((box){leftX + w / 3 - 75, o.names[0].second[1] + 45, 150, 40},
+	o.pauseBtn = Button((box){leftX + w / 5 - 50, o.names[0].second[1] + 45, 100, 40},
 		t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover,
 		Text("Pause", 1.f, t.textMain, t.textMain), true,
 		[this]()
@@ -291,22 +291,54 @@ void	GameScreen::initOptions(const Theme &t)
 			{
 				this->_logs.logs.addLog("Game paused", Logs::Colors::SUCCESS);
 				this->_options.pauseBtn.setText("Unpause");
+				this->_options.stepBtn.activate();
 			}
 			else
 			{
 				this->_logs.logs.addLog("Game unpaused", Logs::Colors::SUCCESS);
 				this->_options.pauseBtn.setText("Pause");
+				this->_options.stepBtn.desactivate();
 			}
 			this->_options.pause = !this->_options.pause;
 		}
 		);
+	
+	o.stepBtn = Button((box){leftX + w * 2 / 5 - 50, o.names[0].second[1] + 45, 100, 40},
+		t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover,
+		Text("Step", 1.f, t.textMain, t.textMain), false,
+		[this]()
+		{
+			if (!this->_options.step)
+				this->_options.step = true;
+		}
+		);
 
-	o.killSnake = Button((box){leftX + w * 2 / 3 - 75, o.names[0].second[1] + 45, 150, 40},
+	o.boardSnakeViewBtn = Button((box){leftX + w * 3 / 5 - 50, o.names[0].second[1] + 45, 100, 40},
+		t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover,
+		Text("Snake view", 1.f, t.textMain, t.textMain), true,
+		[this]()
+		{
+			if (!this->_options.boardSnakeView)
+			{
+				this->_logs.logs.addLog("Display set to Snake view", Logs::Colors::SUCCESS);
+				this->_options.boardSnakeViewBtn.setText("Board view");
+			}
+			else
+			{
+				this->_logs.logs.addLog("Display set to Board view", Logs::Colors::SUCCESS);
+				this->_options.boardSnakeViewBtn.setText("Snake view");
+			}
+			this->_options.boardSnakeView = !this->_options.boardSnakeView;
+		}
+		);
+
+	o.killSnake = Button((box){leftX + w * 4 / 5 - 50, o.names[0].second[1] + 45, 100, 40},
 		t.inner, t.logError, t.borderBtn, t.borderHover, t.hover, t.borderHover,
 		Text("Kill snake", 1.f, t.textMain, t.textBright), true,
 		[this]()
 		{
-			this->_logs.logs.addLog("Snake has been killed manually", Logs::Colors::ERROR);
+			this->_logs.logs.addLog("Snake has been killed manually with a size of "
+				+ std::to_string(this->_board.getSnakeSize()), Logs::Colors::ERROR);
 
 			this->_board.reset();
 			if (!this->_threadDone.load())
@@ -358,6 +390,8 @@ void	GameScreen::updateTheme(void)
 		txt.first.setColors(t.textSecondary, t.textSecondary);
 	this->_options.tickSlider.setColors(t.borderBox, t.disabled, t.accent, t.textBright, t.borderBtn, t.borderHover, t.muted, t.muted);
 	this->_options.pauseBtn.setColors(t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover, t.textMain, t.textBright);
+	this->_options.stepBtn.setColors(t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover, t.textMain, t.textBright);
+	this->_options.boardSnakeViewBtn.setColors(t.inner, t.hover, t.borderBtn, t.borderHover, t.hover, t.borderHover, t.textMain, t.textBright);
 	this->_options.killSnake.setColors(t.inner, t.logError, t.borderBtn, t.borderHover, t.hover, t.borderHover, t.textMain, t.textBright);
 
 	this->_logs.logsRect.setColors(t.panel, t.borderBox);
@@ -370,18 +404,34 @@ void	GameScreen::updateTheme(void)
 void	GameScreen::update(void)
 {
 	if (this->_options.pause)
-		return ;
-	if (std::chrono::duration<double>(std::chrono::steady_clock::now() - this->_step).count() < this->_stepTime)
-		return ;
-	this->_step = std::chrono::steady_clock::now();
+	{
+		if (!this->_options.step)
+			return ;
+		this->_options.step = false;
+	}
+	else
+	{
+		if (std::chrono::duration<double>(std::chrono::steady_clock::now() - this->_step).count() < this->_stepTime)
+			return ;
+		this->_step = std::chrono::steady_clock::now();
+	}
 
 	Actions act = this->_displayAgent.chooseAction();
-	if (act == Actions::FORWARD)
-		this->_logs.logs.addLog("Snake move forward", Logs::Colors::INFO);
-	else if (act == Actions::LEFT)
-		this->_logs.logs.addLog("Snake move left", Logs::Colors::INFO);
-	else if (act == Actions::RIGHT)
-		this->_logs.logs.addLog("Snake move right", Logs::Colors::INFO);
+	const Directions dir = this->_board.getSnakeOrientation();
+	if ((act == Actions::FORWARD && dir == Directions::NORTH)
+		|| (act == Actions::LEFT && dir == Directions::EAST)
+		|| (act == Actions::RIGHT && dir == Directions::WEST))
+		this->_logs.logs.addLog("Snake move UP", Logs::Colors::INFO);
+	else if ((act == Actions::FORWARD && dir == Directions::EAST)
+		|| (act == Actions::LEFT && dir == Directions::SOUTH)
+		|| (act == Actions::RIGHT && dir == Directions::NORTH))
+		this->_logs.logs.addLog("Snake move RIGHT", Logs::Colors::INFO);
+	else if ((act == Actions::FORWARD && dir == Directions::SOUTH)
+		|| (act == Actions::LEFT && dir == Directions::WEST)
+		|| (act == Actions::RIGHT && dir == Directions::EAST))
+		this->_logs.logs.addLog("Snake move DOWN", Logs::Colors::INFO);
+	else
+		this->_logs.logs.addLog("Snake move LEFT", Logs::Colors::INFO);
 	double reward = this->_board.snakeMove(act);
 	if (reward > 0)
 		this->_logs.logs.addLog("Snake has eaten a green apple", Logs::Colors::SUCCESS);
@@ -425,6 +475,12 @@ void	GameScreen::updateHover(int x, int y)
 	this->_options.pauseBtn.clearHover();
 	this->_options.pauseBtn.hoverIfOnButton(x, y);
 
+	this->_options.stepBtn.clearHover();
+	this->_options.stepBtn.hoverIfOnButton(x, y);
+
+	this->_options.boardSnakeViewBtn.clearHover();
+	this->_options.boardSnakeViewBtn.hoverIfOnButton(x, y);
+
 	this->_options.killSnake.clearHover();
 	this->_options.killSnake.hoverIfOnButton(x, y);
 
@@ -445,6 +501,16 @@ void	GameScreen::onMouseDown(int button, int x, int y)
 	{
 		this->_options.pauseBtn.click();
 		this->_options.pauseBtn.setPressed(false);
+	}
+	if (this->_options.stepBtn.isMouseOn())
+	{
+		this->_options.stepBtn.click();
+		this->_options.stepBtn.setPressed(false);
+	}
+	if (this->_options.boardSnakeViewBtn.isMouseOn())
+	{
+		this->_options.boardSnakeViewBtn.click();
+		this->_options.boardSnakeViewBtn.setPressed(false);
 	}
 	if (this->_options.killSnake.isMouseOn())
 	{
@@ -497,6 +563,7 @@ void	GameScreen::renderSnake(Image &img) const
 	float zoom = this->_boardZoom;
 	bSize.first *= zoom;
 	bSize.second *= zoom;
+	const std::pair<int, int> headPos = this->_board.getSnakeHeadPos();
 	auto &snake = this->_board.getSnakePos();
 	if (!snake.size())
 		return ;
@@ -512,6 +579,9 @@ void	GameScreen::renderSnake(Image &img) const
 	putSnakeText(0, std::make_pair(0 + appleDist, 3 + snakeOrientText[static_cast<int>(dir)] + 7 * this->_theme));
 	for (size_t i = 1; i < snake.size() - 1; i++)
 	{
+		if (this->_options.boardSnakeView
+			&& snake[i].first != headPos.first && snake[i].second != headPos.second)
+			continue ;
 		int xBdiff = snake[i].first - snake[i - 1].first;
 		int yBdiff = snake[i].second - snake[i - 1].second;
 		int xAdiff = snake[i + 1].first - snake[i].first;
@@ -537,16 +607,22 @@ void	GameScreen::renderSnake(Image &img) const
 	}
 	if (snake.size() > 1)
 	{
-		int xdiff = snake.back().first - snake[snake.size() - 2].first;
-		int ydiff = snake.back().second - snake[snake.size() - 2].second;
-		if (xdiff < 0)
-			putSnakeText(snake.size() - 1, std::make_pair(9, 2 + 7 * this->_theme));
-		else if (xdiff > 0)
-			putSnakeText(snake.size() - 1, std::make_pair(7, 2 + 7 * this->_theme));
-		else if (ydiff < 0)
-			putSnakeText(snake.size() - 1, std::make_pair(8, 2 + 7 * this->_theme));
-		else if (ydiff > 0)
-			putSnakeText(snake.size() - 1, std::make_pair(6, 2 + 7 * this->_theme));
+		if (this->_options.boardSnakeView
+			&& snake.back().first != headPos.first && snake.back().second != headPos.second)
+			;
+		else
+		{
+			int xdiff = snake.back().first - snake[snake.size() - 2].first;
+			int ydiff = snake.back().second - snake[snake.size() - 2].second;
+			if (xdiff < 0)
+				putSnakeText(snake.size() - 1, std::make_pair(9, 2 + 7 * this->_theme));
+			else if (xdiff > 0)
+				putSnakeText(snake.size() - 1, std::make_pair(7, 2 + 7 * this->_theme));
+			else if (ydiff < 0)
+				putSnakeText(snake.size() - 1, std::make_pair(8, 2 + 7 * this->_theme));
+			else if (ydiff > 0)
+				putSnakeText(snake.size() - 1, std::make_pair(6, 2 + 7 * this->_theme));
+		}
 	}
 }
 
@@ -561,15 +637,21 @@ void	GameScreen::renderBoard(Image &img) const
 	const int pxHeight = grid.size() * bSize.first;
 	const int xStart = PIXEL_PAD_BOARD + 7;
 	const int yStart = (this->_height - pxHeight) / 2;
+	const std::pair<int, int> headPos = this->_board.getSnakeHeadPos();
 
 	this->_boardRect.render(img);
 
 	for (int y = yStart; y < yStart + pxHeight; y += bSize.first)
 	{
+		int yGrid = (y - yStart) / bSize.first;
 		for (int x = xStart; x < xStart + pxWidth; x += bSize.second)
 		{
-			GridValues v = grid[(y - yStart) / bSize.first][(x - xStart) / bSize.second];
-			auto val = this->_bTextures[(y - yStart) / bSize.first][(x - xStart) / bSize.second];
+			int xGrid = (x - xStart) / bSize.second;
+			if (this->_options.boardSnakeView
+				&& xGrid != headPos.first && yGrid != headPos.second)
+				continue ;
+			GridValues v = grid[yGrid][xGrid];
+			auto val = this->_bTextures[yGrid][xGrid];
 			val.second += 7 * this->_theme;
 			this->_snakeText.applyBloc(img, val, x, y, zoom);
 			if (v == GridValues::GREEN_APPLE)
@@ -581,8 +663,11 @@ void	GameScreen::renderBoard(Image &img) const
 	renderSnake(img);
 	for (int y = yStart; y < yStart + pxHeight; y += bSize.first)
 	{
-		auto val = this->_bWallTextures[0][((y - yStart) / bSize.first) + 1];
-		auto val2 = this->_bWallTextures[1][((y - yStart) / bSize.first) + 1];
+		int yGrid = (y - yStart) / bSize.first;
+		if (this->_options.boardSnakeView && yGrid != headPos.second)
+			continue ;
+		auto val = this->_bWallTextures[0][yGrid];
+		auto val2 = this->_bWallTextures[1][yGrid];
 		val.second += 7 * this->_theme;
 		val2.second += 7 * this->_theme;
 		this->_snakeText.applyBloc(img, val, xStart, y, zoom);
@@ -590,8 +675,11 @@ void	GameScreen::renderBoard(Image &img) const
 	}
 	for (int x = xStart + bSize.second; x < xStart + pxWidth - bSize.second; x += bSize.second)
 	{
-		auto val = this->_bWallTextures[2][((x - xStart) / bSize.second)];
-		auto val2 = this->_bWallTextures[3][((x - xStart) / bSize.second)];
+		int xGrid = (x - xStart) / bSize.second;
+		if (this->_options.boardSnakeView && xGrid != headPos.first)
+			continue ;
+		auto val = this->_bWallTextures[2][xGrid - 1];
+		auto val2 = this->_bWallTextures[3][xGrid - 1];
 		val.second += 7 * this->_theme;
 		val2.second += 7 * this->_theme;
 		this->_snakeText.applyBloc(img, val, x, yStart + pxHeight - bSize.first, zoom);
@@ -623,6 +711,8 @@ void	GameScreen::renderOptions(Image &img)
 		txt.first.render(txt.second[0], txt.second[1], img, Text::HAlign::Right, Text::VAlign::Center);
 	o.tickSlider.render(img);
 	o.pauseBtn.render(img);
+	o.stepBtn.render(img);
+	o.boardSnakeViewBtn.render(img);
 	o.killSnake.render(img);
 }
 

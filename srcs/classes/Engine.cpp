@@ -17,7 +17,10 @@ Engine::Engine(size_t winWidth, size_t winHeight): _width(winWidth),
 			throw std::runtime_error("Mlx new window function failed");
 		}
 		this->_img.init(this->_mlx, winWidth, winHeight);
-		addTexture("Snake.xpm", std::make_pair(16, 16));
+		addTexture("./assets/Snake.xpm", std::make_pair(16, 16));
+		addTexture("./assets/desertTitle.xpm", std::pair<int, int>(0, 0));
+		addTexture("./assets/plainTitle.xpm", std::pair<int, int>(0, 0));
+		addTexture("./assets/waterTitle.xpm", std::pair<int, int>(0, 0));
 		this->_screen = std::make_unique<TitleScreen>(this->_width, this->_height, *this);
 		int w = this->_width;
 		this->_themeRect = Rectangle((box){w - 100, 5, 95, 35},
@@ -66,6 +69,7 @@ Engine::Engine(size_t winWidth, size_t winHeight): _width(winWidth),
 	catch(const std::exception& e)
 	{
 		std::cerr << "Error: " << e.what() << '\n';
+		this->_textures.clear();
 		this->_img.destroy();
 		if (this->_mlx_win)
 			mlx_destroy_window(this->_mlx, this->_mlx_win);
@@ -231,7 +235,7 @@ void	Engine::loop()
 	this->_themeRect.render(this->_img);
 	for (auto &b : this->_themesButtons)
 		b.render(this->_img);
-	auto &text = this->_textures["Snake.xpm"];
+	auto &text = this->_textures["./assets/Snake.xpm"];
 	int w = this->_width;
 	text.applyBloc(this->_img, std::make_pair(0, 0), w - 93, 12, 21.f / 16.f);
 	text.applyBloc(this->_img, std::make_pair(13, 1), w - 93, 12, 21.f / 16.f);

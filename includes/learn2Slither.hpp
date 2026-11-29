@@ -190,6 +190,8 @@ class Texture
 	public:
 		void						*getImg(void) const;
 		const std::pair<int, int>	&getBlockSize(void) const;
+		size_t						width(void) const;
+		size_t						height(void) const;
 		void						applyBloc(Image &img, std::pair<int, int> bloc, int x, int y, float zoom) const;
 		void						applyAll(Image &img, int x, int y, float zoom) const;
 };
@@ -377,6 +379,7 @@ enum class keycodes
 	ARR_UP = 65362,
 	ARR_RIGHT = 65363,
 	ARR_DOWN = 65364,
+	DOT = 65439,
 	END = 65367,
 	ZERO = 65438,
 	ONE = 65436,
@@ -464,6 +467,9 @@ class TitleScreen : public IScreen
 		std::vector<std::vector<std::pair<int, int>>>	_bTextures;
 		Agent											_a;
 		const Texture									&_snakeText;
+		const Texture									&_desertTitleText;
+		const Texture									&_plainTitleText;
+		const Texture									&_waterTitleText;
 		std::chrono::steady_clock::time_point			_tPoint;
 	
 	private:
@@ -589,6 +595,10 @@ class GameScreen : public IScreen
 			int													tickSpeed;
 			Button												pauseBtn;
 			bool												pause;
+			Button												stepBtn;
+			bool												step;
+			Button												boardSnakeViewBtn;
+			bool												boardSnakeView;
 			Button												killSnake;
 		};
 		struct Logsbox

@@ -126,6 +126,10 @@ static void keycodeConv(int &keycode)
 		case keycodes::NINE:
 			keycode = '9';
 			break;
+		
+		case keycodes::DOT:
+			keycode = '.';
+			break;
 	
 		default:
 			break;
