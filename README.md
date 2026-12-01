@@ -4,7 +4,9 @@ A reinforcement-learning project where an agent learns to play Snake using
 **Q-learning** with a Q-table. The graphical display is built with
 [minilibx-linux](https://github.com/42paris/minilibx-linux).
 
-![Screenshot](docs/screenshot.png)
+![Screenshot](./screenshots/Titlescreen.png)
+![Screenshot](./screenshots/Selectscreen.png)
+![Screenshot](./screenshots/Gamescreen.png)
 
 ## Features
 
