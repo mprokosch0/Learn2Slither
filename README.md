@@ -49,6 +49,20 @@ make
 ./Learn2Slither
 ```
 
+## Credits
+
+### Textures
+
+Textures by [lazy-fox](https://lazy-fox.itch.io/) 
+from [itch.io](https://itch.io/), 
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Libraries
+
+- [minilibx-linux](https://github.com/42paris/minilibx-linux) by 42 Paris
+
 ## License
 
-Distributed under the MIT License. See [LICENSE](LICENSE).
+The source code is released under the MIT License. Textures are subject to
+their own licenses, listed above.
+See [LICENSE](LICENSE).
